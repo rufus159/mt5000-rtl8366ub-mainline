@@ -1,0 +1,503 @@
+diff --git a/target/linux/bcm53xx/patches-6.18/720-net-dsa-b53-program-LED-registers-from-device-tree.patch b/target/linux/bcm53xx/patches-6.18/720-net-dsa-b53-program-LED-registers-from-device-tree.patch
+index c757dcd..78ac495 100644
+--- a/target/linux/bcm53xx/patches-6.18/720-net-dsa-b53-program-LED-registers-from-device-tree.patch
++++ b/target/linux/bcm53xx/patches-6.18/720-net-dsa-b53-program-LED-registers-from-device-tree.patch
+@@ -27,7 +27,7 @@ Signed-off-by: Erik Conijn <egc112@msn.com>
+  #include <linux/platform_data/b53.h>
+  #include <linux/phy.h>
+  #include <linux/phylink.h>
+-@@ -1267,6 +1268,35 @@ out:
++@@ -1308,6 +1309,35 @@ out:
+  }
+  EXPORT_SYMBOL(b53_setup_devlink_resources);
+  
+@@ -63,7 +63,7 @@ Signed-off-by: Erik Conijn <egc112@msn.com>
+  static int b53_setup(struct dsa_switch *ds)
+  {
+  	struct b53_device *dev = ds->priv;
+-@@ -1318,6 +1348,8 @@ static int b53_setup(struct dsa_switch *
++@@ -1359,6 +1389,8 @@ static int b53_setup(struct dsa_switch *
+  		return ret;
+  	}
+  
+diff --git a/target/linux/generic/config-6.18 b/target/linux/generic/config-6.18
+index 6a58024..3759145 100644
+--- a/target/linux/generic/config-6.18
++++ b/target/linux/generic/config-6.18
+@@ -4485,6 +4485,7 @@ CONFIG_NET_CORE=y
+ # CONFIG_NET_DSA_QCA8K is not set
+ # CONFIG_NET_DSA_QCA8K_LEDS_SUPPORT is not set
+ # CONFIG_NET_DSA_REALTEK is not set
++# CONFIG_NET_DSA_REALTEK_RTL8366UB is not set
+ # CONFIG_NET_DSA_REALTEK_SMI is not set
+ # CONFIG_NET_DSA_SJA1105 is not set
+ # CONFIG_NET_DSA_SMSC_LAN9303_I2C is not set
+@@ -4508,6 +4509,7 @@ CONFIG_NET_CORE=y
+ # CONFIG_NET_DSA_TAG_OCELOT_8021Q is not set
+ # CONFIG_NET_DSA_TAG_QCA is not set
+ # CONFIG_NET_DSA_TAG_RTL4_A is not set
++# CONFIG_NET_DSA_TAG_RTL8366UB_8021Q is not set
+ # CONFIG_NET_DSA_TAG_RTL8_4 is not set
+ # CONFIG_NET_DSA_TAG_RZN1_A5PSW is not set
+ # CONFIG_NET_DSA_TAG_SJA1105 is not set
+diff --git a/target/linux/generic/hack-6.18/730-net-ethernet-mtk_eth_soc-add-hw-dump-for-forced-rese.patch b/target/linux/generic/hack-6.18/730-net-ethernet-mtk_eth_soc-add-hw-dump-for-forced-rese.patch
+index 6fb10b9..8c00d55 100644
+--- a/target/linux/generic/hack-6.18/730-net-ethernet-mtk_eth_soc-add-hw-dump-for-forced-rese.patch
++++ b/target/linux/generic/hack-6.18/730-net-ethernet-mtk_eth_soc-add-hw-dump-for-forced-rese.patch
+@@ -13,7 +13,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+ 
+ --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+ +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+-@@ -75,6 +75,7 @@ static const struct mtk_reg_map mtk_reg_
++@@ -77,6 +77,7 @@ static const struct mtk_reg_map mtk_reg_
+  		.rx_ptr		= 0x1900,
+  		.rx_cnt_cfg	= 0x1904,
+  		.qcrx_ptr	= 0x1908,
+@@ -21,7 +21,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  		.glo_cfg	= 0x1a04,
+  		.rst_idx	= 0x1a08,
+  		.delay_irq	= 0x1a0c,
+-@@ -141,6 +142,7 @@ static const struct mtk_reg_map mt7986_r
++@@ -143,6 +144,7 @@ static const struct mtk_reg_map mt7986_r
+  		.rx_ptr		= 0x4500,
+  		.rx_cnt_cfg	= 0x4504,
+  		.qcrx_ptr	= 0x4508,
+@@ -29,7 +29,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  		.glo_cfg	= 0x4604,
+  		.rst_idx	= 0x4608,
+  		.delay_irq	= 0x460c,
+-@@ -192,6 +194,7 @@ static const struct mtk_reg_map mt7988_r
++@@ -194,6 +196,7 @@ static const struct mtk_reg_map mt7988_r
+  		.rx_ptr		= 0x4500,
+  		.rx_cnt_cfg	= 0x4504,
+  		.qcrx_ptr	= 0x4508,
+@@ -37,7 +37,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  		.glo_cfg	= 0x4604,
+  		.rst_idx	= 0x4608,
+  		.delay_irq	= 0x460c,
+-@@ -4215,6 +4218,56 @@ static void mtk_set_mcr_max_rx(struct mt
++@@ -4217,6 +4220,56 @@ static void mtk_set_mcr_max_rx(struct mt
+  		mtk_w32(mac->hw, mcr_new, MTK_MAC_MCR(mac->id));
+  }
+  
+@@ -94,7 +94,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  static void mtk_hw_reset(struct mtk_eth *eth)
+  {
+  	u32 val;
+-@@ -4699,6 +4752,8 @@ static void mtk_pending_work(struct work
++@@ -4701,6 +4754,8 @@ static void mtk_pending_work(struct work
+  	rtnl_lock();
+  	set_bit(MTK_RESETTING, &eth->state);
+  
+diff --git a/target/linux/generic/hack-6.18/739-net-ethernet-mtk_eth_soc-fix-offload-with-incompatible-.patch b/target/linux/generic/hack-6.18/739-net-ethernet-mtk_eth_soc-fix-offload-with-incompatible-.patch
+index b242a81..ee042ca 100644
+--- a/target/linux/generic/hack-6.18/739-net-ethernet-mtk_eth_soc-fix-offload-with-incompatible-.patch
++++ b/target/linux/generic/hack-6.18/739-net-ethernet-mtk_eth_soc-fix-offload-with-incompatible-.patch
+@@ -41,7 +41,7 @@ Signed-off-by: Mieczyslaw Nalewaj <namiltd@yahoo.com>
+ 
+ --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+ +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+-@@ -5118,6 +5118,35 @@ static u16 mtk_select_queue(struct net_d
++@@ -5120,6 +5120,35 @@ static u16 mtk_select_queue(struct net_d
+  	return queue;
+  }
+  
+@@ -77,7 +77,7 @@ Signed-off-by: Mieczyslaw Nalewaj <namiltd@yahoo.com>
+  static const struct ethtool_ops mtk_ethtool_ops = {
+  	.get_link_ksettings	= mtk_get_link_ksettings,
+  	.set_link_ksettings	= mtk_set_link_ksettings,
+-@@ -5157,6 +5186,9 @@ static const struct net_device_ops mtk_n
++@@ -5159,6 +5188,9 @@ static const struct net_device_ops mtk_n
+  	.ndo_bpf		= mtk_xdp,
+  	.ndo_xdp_xmit		= mtk_xdp_xmit,
+  	.ndo_select_queue	= mtk_select_queue,
+diff --git a/target/linux/generic/hack-6.18/967-39-fix-mtk-yt922x-tx-checksum-offload.patch b/target/linux/generic/hack-6.18/967-39-fix-mtk-yt922x-tx-checksum-offload.patch
+index e568b9b..043b15f 100644
+--- a/target/linux/generic/hack-6.18/967-39-fix-mtk-yt922x-tx-checksum-offload.patch
++++ b/target/linux/generic/hack-6.18/967-39-fix-mtk-yt922x-tx-checksum-offload.patch
+@@ -14,7 +14,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+ ---
+ --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+ +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+-@@ -5139,7 +5139,8 @@ static netdev_features_t mtk_features_ch
++@@ -5141,7 +5141,8 @@ static netdev_features_t mtk_features_ch
+  		 * software before appending the tag, so ip_summed is no longer
+  		 * CHECKSUM_PARTIAL by the time this driver sees it.
+  		 */
+diff --git a/target/linux/generic/pending-6.18/797-01-net-ethernet-mtk_eth_soc-query-the-wireless-driver-f.patch b/target/linux/generic/pending-6.18/797-01-net-ethernet-mtk_eth_soc-query-the-wireless-driver-f.patch
+index 55776fa..bc1b539 100644
+--- a/target/linux/generic/pending-6.18/797-01-net-ethernet-mtk_eth_soc-query-the-wireless-driver-f.patch
++++ b/target/linux/generic/pending-6.18/797-01-net-ethernet-mtk_eth_soc-query-the-wireless-driver-f.patch
+@@ -814,7 +814,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  #endif
+ --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+ +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+-@@ -2603,7 +2603,7 @@ static int mtk_poll_rx(struct napi_struc
++@@ -2605,7 +2605,7 @@ static int mtk_poll_rx(struct napi_struc
+  		}
+  
+  		if (reason == MTK_PPE_CPU_REASON_HIT_UNBIND_RATE_REACHED)
+diff --git a/target/linux/generic/pending-6.18/967-27-net-dsa-yt92xx-Add-support-for-Motorcomm-YT922x.patch b/target/linux/generic/pending-6.18/967-27-net-dsa-yt92xx-Add-support-for-Motorcomm-YT922x.patch
+index 2cfcc9c..a9add23 100644
+--- a/target/linux/generic/pending-6.18/967-27-net-dsa-yt92xx-Add-support-for-Motorcomm-YT922x.patch
++++ b/target/linux/generic/pending-6.18/967-27-net-dsa-yt92xx-Add-support-for-Motorcomm-YT922x.patch
+@@ -11,7 +11,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+ ---
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -58,6 +58,7 @@ struct tc_action;
++@@ -59,6 +59,7 @@ struct tc_action;
+  #define DSA_TAG_PROTO_MXL862_VALUE		30
+  #define DSA_TAG_PROTO_MXL862_8021Q_VALUE	31
+  #define DSA_TAG_PROTO_YT921X_VALUE		32
+@@ -19,7 +19,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+  
+  enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+-@@ -93,6 +94,7 @@ enum dsa_tag_protocol {
++@@ -95,6 +96,7 @@ enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_MXL862		= DSA_TAG_PROTO_MXL862_VALUE,
+  	DSA_TAG_PROTO_MXL862_8021Q	= DSA_TAG_PROTO_MXL862_8021Q_VALUE,
+  	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
+@@ -29,7 +29,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+  struct dsa_switch;
+ --- a/net/dsa/Kconfig
+ +++ b/net/dsa/Kconfig
+-@@ -210,4 +210,10 @@ config NET_DSA_TAG_YT921X
++@@ -218,4 +218,10 @@ config NET_DSA_TAG_YT921X
+  	  Say Y or M if you want to enable support for tagging frames for
+  	  Motorcomm YT921x switches.
+  
+@@ -42,7 +42,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+  endif
+ --- a/net/dsa/Makefile
+ +++ b/net/dsa/Makefile
+-@@ -42,6 +42,7 @@ obj-$(CONFIG_NET_DSA_TAG_TRAILER) += tag
++@@ -43,6 +43,7 @@ obj-$(CONFIG_NET_DSA_TAG_TRAILER) += tag
+  obj-$(CONFIG_NET_DSA_TAG_VSC73XX_8021Q) += tag_vsc73xx_8021q.o
+  obj-$(CONFIG_NET_DSA_TAG_XRS700X) += tag_xrs700x.o
+  obj-$(CONFIG_NET_DSA_TAG_YT921X) += tag_yt921x.o
+diff --git a/target/linux/generic/pending-6.18/967-40-net-dsa-yt922x-add-selectable-four-byte-port-tag.patch b/target/linux/generic/pending-6.18/967-40-net-dsa-yt922x-add-selectable-four-byte-port-tag.patch
+index 7ef5029..5140faf 100644
+--- a/target/linux/generic/pending-6.18/967-40-net-dsa-yt922x-add-selectable-four-byte-port-tag.patch
++++ b/target/linux/generic/pending-6.18/967-40-net-dsa-yt922x-add-selectable-four-byte-port-tag.patch
+@@ -166,7 +166,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+ +#endif
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -59,6 +59,7 @@ struct tc_action;
++@@ -60,6 +60,7 @@ struct tc_action;
+  #define DSA_TAG_PROTO_MXL862_8021Q_VALUE	31
+  #define DSA_TAG_PROTO_YT921X_VALUE		32
+  #define DSA_TAG_PROTO_YT922X_VALUE		33
+@@ -174,7 +174,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
+  
+  enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+-@@ -95,6 +96,7 @@ enum dsa_tag_protocol {
++@@ -97,6 +98,7 @@ enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_MXL862_8021Q	= DSA_TAG_PROTO_MXL862_8021Q_VALUE,
+  	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
+  	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
+diff --git a/target/linux/ipq40xx/patches-6.18/701-net-dsa-add-out-of-band-tagging-protocol.patch b/target/linux/ipq40xx/patches-6.18/701-net-dsa-add-out-of-band-tagging-protocol.patch
+index a0b9f45..94bce18 100644
+--- a/target/linux/ipq40xx/patches-6.18/701-net-dsa-add-out-of-band-tagging-protocol.patch
++++ b/target/linux/ipq40xx/patches-6.18/701-net-dsa-add-out-of-band-tagging-protocol.patch
+@@ -105,7 +105,7 @@ Signed-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>
+  
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -60,6 +60,7 @@ struct tc_action;
++@@ -61,6 +61,7 @@ struct tc_action;
+  #define DSA_TAG_PROTO_YT921X_VALUE		32
+  #define DSA_TAG_PROTO_YT922X_VALUE		33
+  #define DSA_TAG_PROTO_YT922X_4B_VALUE		34
+@@ -113,7 +113,7 @@ Signed-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>
+  
+  enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+-@@ -97,6 +98,7 @@ enum dsa_tag_protocol {
++@@ -99,6 +100,7 @@ enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
+  	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
+  	DSA_TAG_PROTO_YT922X_4B		= DSA_TAG_PROTO_YT922X_4B_VALUE,
+@@ -148,7 +148,7 @@ Signed-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>
+  static __always_inline unsigned int skb_ext_total_length(void)
+ --- a/net/dsa/Kconfig
+ +++ b/net/dsa/Kconfig
+-@@ -145,6 +145,15 @@ config NET_DSA_TAG_OCELOT_8021Q
++@@ -153,6 +153,15 @@ config NET_DSA_TAG_OCELOT_8021Q
+  	  this mode, less TCAM resources (VCAP IS1, IS2, ES0) are available for
+  	  use with tc-flower.
+  
+diff --git a/target/linux/mediatek/filogic/base-files/etc/board.d/02_network b/target/linux/mediatek/filogic/base-files/etc/board.d/02_network
+index 922c7cd..f519c1f 100644
+--- a/target/linux/mediatek/filogic/base-files/etc/board.d/02_network
++++ b/target/linux/mediatek/filogic/base-files/etc/board.d/02_network
+@@ -182,6 +182,9 @@ mediatek_setup_interfaces()
+ 	wavlink,wl-wnt100x3-ubootmod)
+ 		ucidef_set_interfaces_lan_wan eth0 eth1
+ 		;;
++	glinet,gl-mt5000)
++		ucidef_set_interfaces_lan_wan "lan1 lan2" eth1
++		;;
+ 	bazis,ax3000wm|\
+ 	cudy,m3000-v1|\
+ 	cudy,m3000-v1-ubootmod|\
+diff --git a/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh b/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
+index 77b13db..d0fee9e 100644
+--- a/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
++++ b/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
+@@ -241,6 +241,7 @@ platform_do_upgrade() {
+ 	glinet,gl-be14000|\
+ 	glinet,gl-mt2500|\
+ 	glinet,gl-mt2500-airoha|\
++	glinet,gl-mt5000|\
+ 	glinet,gl-mt6000|\
+ 	glinet,gl-x3000|\
+ 	glinet,gl-xe3000|\
+@@ -525,6 +526,7 @@ platform_copy_config() {
+ 	glinet,gl-be14000|\
+ 	glinet,gl-mt2500|\
+ 	glinet,gl-mt2500-airoha|\
++	glinet,gl-mt5000|\
+ 	glinet,gl-mt6000|\
+ 	glinet,gl-x3000|\
+ 	glinet,gl-xe3000|\
+diff --git a/target/linux/mediatek/filogic/config-6.18 b/target/linux/mediatek/filogic/config-6.18
+index cfe4a1f..3c53c0e 100644
+--- a/target/linux/mediatek/filogic/config-6.18
++++ b/target/linux/mediatek/filogic/config-6.18
+@@ -316,6 +316,9 @@ CONFIG_NET_DSA_AN8855=y
+ CONFIG_NET_DSA_MT7530=y
+ CONFIG_NET_DSA_MT7530_MDIO=y
+ CONFIG_NET_DSA_MT7530_MMIO=y
++CONFIG_NET_DSA_REALTEK=y
++CONFIG_NET_DSA_REALTEK_MDIO=y
++CONFIG_NET_DSA_REALTEK_RTL8366UB=y
+ CONFIG_NET_DSA_TAG_MTK=y
+ CONFIG_NET_DSA_TAG_YT921X=y
+ CONFIG_NET_DSA_TAG_YT922X=y
+diff --git a/target/linux/mediatek/image/filogic.mk b/target/linux/mediatek/image/filogic.mk
+index 01f7ead..5b84749 100644
+--- a/target/linux/mediatek/image/filogic.mk
++++ b/target/linux/mediatek/image/filogic.mk
+@@ -2164,6 +2164,20 @@ define Device/glinet_gl-mt3600be
+ endef
+ TARGET_DEVICES += glinet_gl-mt3600be
+ 
++define Device/glinet_gl-mt5000
++  DEVICE_VENDOR := GL.iNet
++  DEVICE_MODEL := GL-MT5000
++  DEVICE_DTS := mt7987a-glinet-gl-mt5000
++  DEVICE_DTS_DIR := ../dts
++  SUPPORTED_DEVICES := glinet,gl-mt5000
++  DEVICE_PACKAGES := mkf2fs blkid blockdev kmod-fs-ext4 mt7987-2p5g-phy-firmware \
++                     kmod-mmc kmod-fs-f2fs kmod-fs-vfat
++  IMAGES += factory.bin
++  IMAGE/factory.bin := append-kernel | pad-to 32M | append-rootfs
++  IMAGE/sysupgrade.bin := sysupgrade-tar | append-gl-metadata
++endef
++TARGET_DEVICES += glinet_gl-mt5000
++
+ define Device/glinet_gl-mt6000
+   DEVICE_VENDOR := GL.iNet
+   DEVICE_MODEL := GL-MT6000
+diff --git a/target/linux/mediatek/patches-6.18/750-net-ethernet-mtk_eth_soc-add-mt7987-support.patch b/target/linux/mediatek/patches-6.18/750-net-ethernet-mtk_eth_soc-add-mt7987-support.patch
+index 7eb02f5..f4dc648 100644
+--- a/target/linux/mediatek/patches-6.18/750-net-ethernet-mtk_eth_soc-add-mt7987-support.patch
++++ b/target/linux/mediatek/patches-6.18/750-net-ethernet-mtk_eth_soc-add-mt7987-support.patch
+@@ -46,7 +46,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  		.cap_bit = MTK_ETH_MUX_GMAC2_TO_2P5GPHY,
+ --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+ +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+-@@ -792,10 +792,16 @@ static void mtk_set_queue_speed(struct m
++@@ -794,10 +794,16 @@ static void mtk_set_queue_speed(struct m
+  		return;
+  
+  	val = MTK_QTX_SCH_MIN_RATE_EN |
+@@ -66,7 +66,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  	if (mtk_is_netsys_v1(eth))
+  		val |= MTK_QTX_SCH_LEAKY_BUCKET_EN;
+  
+-@@ -822,6 +828,30 @@ static void mtk_set_queue_speed(struct m
++@@ -824,6 +830,30 @@ static void mtk_set_queue_speed(struct m
+  		default:
+  			break;
+  		}
+@@ -97,7 +97,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  	} else {
+  		switch (speed) {
+  		case SPEED_10:
+-@@ -903,7 +933,7 @@ static void mtk_xgdm_mac_link_up(struct
++@@ -905,7 +935,7 @@ static void mtk_xgdm_mac_link_up(struct
+  		return;
+  
+  	/* Eliminate the interference(before link-up) caused by PHY noise */
+@@ -106,7 +106,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  	mdelay(20);
+  	mtk_m32(mac->hw, XMAC_GLB_CNTCLR, XMAC_GLB_CNTCLR,
+  		MTK_XMAC_CNT_CTRL(mac->id));
+-@@ -2964,10 +2994,16 @@ static int mtk_tx_alloc(struct mtk_eth *
++@@ -2966,10 +2996,16 @@ static int mtk_tx_alloc(struct mtk_eth *
+  			mtk_w32(eth, val, soc->reg_map->qdma.qtx_cfg + ofs);
+  
+  			val = MTK_QTX_SCH_MIN_RATE_EN |
+@@ -126,7 +126,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  			if (mtk_is_netsys_v1(eth))
+  				val |= MTK_QTX_SCH_LEAKY_BUCKET_EN;
+  			mtk_w32(eth, val, soc->reg_map->qdma.qtx_sch + ofs);
+-@@ -6117,6 +6153,37 @@ static const struct mtk_soc_data mt7986_
++@@ -6119,6 +6155,37 @@ static const struct mtk_soc_data mt7986_
+  	},
+  };
+  
+@@ -164,7 +164,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+  static const struct mtk_soc_data mt7988_data = {
+  	.reg_map = &mt7988_reg_map,
+  	.ana_rgc3 = 0x128,
+-@@ -6179,6 +6246,7 @@ const struct of_device_id of_mtk_match[]
++@@ -6181,6 +6248,7 @@ const struct of_device_id of_mtk_match[]
+  	{ .compatible = "mediatek,mt7629-eth", .data = &mt7629_data },
+  	{ .compatible = "mediatek,mt7981-eth", .data = &mt7981_data },
+  	{ .compatible = "mediatek,mt7986-eth", .data = &mt7986_data },
+diff --git a/target/linux/mediatek/patches-6.18/751-net-ethernet-mtk_eth_soc-revise-hardware-configuration-for-mt7987.patch b/target/linux/mediatek/patches-6.18/751-net-ethernet-mtk_eth_soc-revise-hardware-configuration-for-mt7987.patch
+index 22c8bc3..079ce55 100644
+--- a/target/linux/mediatek/patches-6.18/751-net-ethernet-mtk_eth_soc-revise-hardware-configuration-for-mt7987.patch
++++ b/target/linux/mediatek/patches-6.18/751-net-ethernet-mtk_eth_soc-revise-hardware-configuration-for-mt7987.patch
+@@ -15,7 +15,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
+ 
+ --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+ +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+-@@ -4607,27 +4607,40 @@ static int mtk_hw_init(struct mtk_eth *e
++@@ -4609,27 +4609,40 @@ static int mtk_hw_init(struct mtk_eth *e
+  		mtk_w32(eth, PSE_DUMMY_WORK_GDM(1) | PSE_DUMMY_WORK_GDM(2) |
+  			PSE_DUMMY_WORK_GDM(3) | DUMMY_PAGE_THR, PSE_DUMY_REQ);
+  
+diff --git a/target/linux/qualcommax/patches-6.18/0955-net-dsa-tag_qca-add-a-variant-behind-an-ethertype.patch b/target/linux/qualcommax/patches-6.18/0955-net-dsa-tag_qca-add-a-variant-behind-an-ethertype.patch
+index 0e3d06a..5dfefcf 100644
+--- a/target/linux/qualcommax/patches-6.18/0955-net-dsa-tag_qca-add-a-variant-behind-an-ethertype.patch
++++ b/target/linux/qualcommax/patches-6.18/0955-net-dsa-tag_qca-add-a-variant-behind-an-ethertype.patch
+@@ -31,7 +31,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
+  #define QCA_HDR_RECV_VERSION		GENMASK(15, 14)
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -60,6 +60,7 @@ struct tc_action;
++@@ -61,6 +61,7 @@ struct tc_action;
+  #define DSA_TAG_PROTO_YT921X_VALUE		32
+  #define DSA_TAG_PROTO_YT922X_VALUE		33
+  #define DSA_TAG_PROTO_YT922X_4B_VALUE		34
+@@ -39,7 +39,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
+  
+  enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+-@@ -97,6 +98,7 @@ enum dsa_tag_protocol {
++@@ -99,6 +100,7 @@ enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
+  	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
+  	DSA_TAG_PROTO_YT922X_4B		= DSA_TAG_PROTO_YT922X_4B_VALUE,
+diff --git a/target/linux/ramips/patches-6.18/761-net-dsa-add-ralink-metadata-tagger.patch b/target/linux/ramips/patches-6.18/761-net-dsa-add-ralink-metadata-tagger.patch
+index 29c66b4..bdb1555 100644
+--- a/target/linux/ramips/patches-6.18/761-net-dsa-add-ralink-metadata-tagger.patch
++++ b/target/linux/ramips/patches-6.18/761-net-dsa-add-ralink-metadata-tagger.patch
+@@ -28,7 +28,7 @@ Signed-off-by: Gleb Pesin <dormancygrace@gmail.com>
+ 
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -60,6 +60,7 @@ struct tc_action;
++@@ -61,6 +61,7 @@ struct tc_action;
+  #define DSA_TAG_PROTO_YT921X_VALUE		32
+  #define DSA_TAG_PROTO_YT922X_VALUE		33
+  #define DSA_TAG_PROTO_YT922X_4B_VALUE		34
+@@ -36,7 +36,7 @@ Signed-off-by: Gleb Pesin <dormancygrace@gmail.com>
+  
+  enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+-@@ -97,6 +98,7 @@ enum dsa_tag_protocol {
++@@ -99,6 +100,7 @@ enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
+  	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
+  	DSA_TAG_PROTO_YT922X_4B		= DSA_TAG_PROTO_YT922X_4B_VALUE,
+@@ -46,7 +46,7 @@ Signed-off-by: Gleb Pesin <dormancygrace@gmail.com>
+  struct dsa_switch;
+ --- a/net/dsa/Kconfig
+ +++ b/net/dsa/Kconfig
+-@@ -151,6 +151,16 @@ config NET_DSA_TAG_QCA
++@@ -159,6 +159,16 @@ config NET_DSA_TAG_QCA
+  	  Say Y or M if you want to enable support for tagging frames for
+  	  the Qualcomm Atheros QCA8K switches.
+  
+@@ -72,7 +72,7 @@ Signed-off-by: Gleb Pesin <dormancygrace@gmail.com>
+ +obj-$(CONFIG_NET_DSA_TAG_RALINK) += tag_ralink.o
+  obj-$(CONFIG_NET_DSA_TAG_RTL4_A) += tag_rtl4_a.o
+  obj-$(CONFIG_NET_DSA_TAG_RTL8_4) += tag_rtl8_4.o
+- obj-$(CONFIG_NET_DSA_TAG_RZN1_A5PSW) += tag_rzn1_a5psw.o
++ obj-$(CONFIG_NET_DSA_TAG_RTL8366UB_8021Q) += tag_rtl8366ub_8021q.o
+ --- /dev/null
+ +++ b/net/dsa/tag_ralink.c
+ @@ -0,0 +1,94 @@
+diff --git a/target/linux/realtek/patches-6.18/700-dsa-mdio-increase-max-ports-for-rtl839x-rtl931x.patch b/target/linux/realtek/patches-6.18/700-dsa-mdio-increase-max-ports-for-rtl839x-rtl931x.patch
+index f9e9a5a..52c24c8 100644
+--- a/target/linux/realtek/patches-6.18/700-dsa-mdio-increase-max-ports-for-rtl839x-rtl931x.patch
++++ b/target/linux/realtek/patches-6.18/700-dsa-mdio-increase-max-ports-for-rtl839x-rtl931x.patch
+@@ -32,7 +32,7 @@ Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+  struct dsa_chip_data {
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -480,7 +480,7 @@ struct dsa_switch {
++@@ -482,7 +482,7 @@ struct dsa_switch {
+  	/*
+  	 * User mii_bus and devices for the individual ports.
+  	 */
+@@ -41,7 +41,7 @@ Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+  	struct mii_bus		*user_mii_bus;
+  
+  	/* Ageing Time limits in msecs */
+-@@ -616,24 +616,24 @@ static inline bool dsa_is_user_port(stru
++@@ -618,24 +618,24 @@ static inline bool dsa_is_user_port(stru
+  	dsa_switch_for_each_port_continue_reverse((_dp), (_ds)) \
+  		if (dsa_port_is_cpu((_dp)))
+  
+diff --git a/target/linux/realtek/patches-6.18/721-net-dsa-add-support-for-tag-rtl-otto.patch b/target/linux/realtek/patches-6.18/721-net-dsa-add-support-for-tag-rtl-otto.patch
+index 9e1c3dd..414bb5c 100644
+--- a/target/linux/realtek/patches-6.18/721-net-dsa-add-support-for-tag-rtl-otto.patch
++++ b/target/linux/realtek/patches-6.18/721-net-dsa-add-support-for-tag-rtl-otto.patch
+@@ -8,9 +8,9 @@ Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+ 
+ --- a/net/dsa/Makefile
+ +++ b/net/dsa/Makefile
+-@@ -37,6 +37,7 @@ obj-$(CONFIG_NET_DSA_TAG_QCA) += tag_qca
+- obj-$(CONFIG_NET_DSA_TAG_RTL4_A) += tag_rtl4_a.o
++@@ -38,6 +38,7 @@ obj-$(CONFIG_NET_DSA_TAG_RTL4_A) += tag_
+  obj-$(CONFIG_NET_DSA_TAG_RTL8_4) += tag_rtl8_4.o
++ obj-$(CONFIG_NET_DSA_TAG_RTL8366UB_8021Q) += tag_rtl8366ub_8021q.o
+  obj-$(CONFIG_NET_DSA_TAG_RZN1_A5PSW) += tag_rzn1_a5psw.o
+ +obj-$(CONFIG_NET_DSA_TAG_RTL_OTTO) += tag_rtl_otto.o
+  obj-$(CONFIG_NET_DSA_TAG_SJA1105) += tag_sja1105.o
+@@ -18,7 +18,7 @@ Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+  obj-$(CONFIG_NET_DSA_TAG_VSC73XX_8021Q) += tag_vsc73xx_8021q.o
+ --- a/net/dsa/Kconfig
+ +++ b/net/dsa/Kconfig
+-@@ -177,6 +177,12 @@ config NET_DSA_TAG_LAN9303
++@@ -185,6 +185,12 @@ config NET_DSA_TAG_LAN9303
+  	  Say Y or M if you want to enable support for tagging frames for the
+  	  SMSC/Microchip LAN9303 family of switches.
+  
+@@ -33,7 +33,7 @@ Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+  	select PACKING
+ --- a/include/net/dsa.h
+ +++ b/include/net/dsa.h
+-@@ -60,6 +60,7 @@ struct tc_action;
++@@ -61,6 +61,7 @@ struct tc_action;
+  #define DSA_TAG_PROTO_YT921X_VALUE		32
+  #define DSA_TAG_PROTO_YT922X_VALUE		33
+  #define DSA_TAG_PROTO_YT922X_4B_VALUE		34
+@@ -41,7 +41,7 @@ Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+  
+  enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+-@@ -97,6 +98,7 @@ enum dsa_tag_protocol {
++@@ -99,6 +100,7 @@ enum dsa_tag_protocol {
+  	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
+  	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
+  	DSA_TAG_PROTO_YT922X_4B		= DSA_TAG_PROTO_YT922X_4B_VALUE,

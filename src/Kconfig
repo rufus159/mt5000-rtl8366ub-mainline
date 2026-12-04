@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Kconfig fragment for the RTL8371C DSA driver.
+# Add to drivers/net/dsa/realtek/Kconfig.
+
+config NET_DSA_REALTEK_RTL8371C
+	tristate "Realtek RTL8371C (RTL8366UB) switch support"
+	select NET_DSA_TAG_RTL8366UB_8021Q
+	help
+	  This enables support for the Realtek RTL8371C switch (marketed as
+	  RTL8366UB), as found on the GL.iNet GL-MT5000.
+
+	  This is a from-scratch, mainline-aligned DSA driver: regmap 16-bit
+	  indirect access with a unified map_lock, standard phylib, hardware
+	  per-port MIB statistics, and VLAN / FDB / MDB / bridge offload.

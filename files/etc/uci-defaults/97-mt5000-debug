@@ -1,0 +1,18 @@
+#!/bin/sh
+# ============================================================
+# MT5000 调试固件：加大 logd 环形缓冲，避免高频调试日志被覆盖
+# uci-defaults 幂等脚本（首次启动执行一次）
+# dynamic debug 的开启由 /usr/bin/logpersist.sh 负责（它等 debugfs 挂载后再开）
+# ============================================================
+
+cur=$(uci -q get system.@system[0].log_size)
+if [ "$cur" != "2048" ]; then
+    uci set system.@system[0].log_size='2048'
+    uci commit system
+    /etc/init.d/log restart 2>/dev/null
+    echo "[mt5000-debug] log_size ${cur:-unset} -> 2048KB"
+else
+    echo "[mt5000-debug] log_size already 2048KB, skip"
+fi
+
+exit 0

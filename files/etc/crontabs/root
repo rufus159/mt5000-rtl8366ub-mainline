@@ -1,0 +1,3 @@
+*/30 * * * * /root/logarchive.sh
+*/15 * * * * /root/watch.sh
+0 * * * * /usr/bin/logrotate-mt5000.sh

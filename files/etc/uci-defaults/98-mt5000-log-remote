@@ -1,0 +1,36 @@
+#!/bin/sh
+# ============================================================
+# MT5000: 可选 —— 启用 logd 实时远程日志转发（UDP syslog）
+#
+# ★ 使用前把下面的 NAS_IP 改成你自己的 rsyslog 服务器地址。
+#   留空则本脚本直接退出，不影响本地日志持久化（logpersist）。
+#
+# 服务端要求：接收 UDP 514 的 syslog，并按来源落盘。示例（rsyslog）：
+#   $template MT5000,"/var/log/mt5000/%$YEAR%-%$MONTH%-%$DAY%.log"
+#   if $programname == 'kernel' or $hostname == 'ImmortalWrt' then -?MT5000
+# ============================================================
+
+NAS_IP=''            # ← 填你的 NAS/日志服务器地址，例如 '192.168.1.100'；留空=禁用
+NAS_PORT='514'
+
+if [ -z "$NAS_IP" ]; then
+    echo "[mt5000-log] NAS_IP 未设置，跳过远程转发（本地日志仍正常）"
+    exit 0
+fi
+
+cur_ip=$(uci -q get system.@system[0].log_ip)
+cur_port=$(uci -q get system.@system[0].log_port)
+
+if [ "$cur_ip" != "$NAS_IP" ] || [ "$cur_port" != "$NAS_PORT" ]; then
+    uci set system.@system[0].log_ip="$NAS_IP"
+    uci set system.@system[0].log_port="$NAS_PORT"
+    uci set system.@system[0].log_proto='udp'
+    uci set system.@system[0].log_trailer_null='1'
+    uci commit system
+    echo "[mt5000-log] logd remote -> ${NAS_IP}:${NAS_PORT} via udp"
+    /etc/init.d/log restart 2>/dev/null
+else
+    echo "[mt5000-log] already configured, skip"
+fi
+
+exit 0

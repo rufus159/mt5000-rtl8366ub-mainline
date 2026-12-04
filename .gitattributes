@@ -1,0 +1,16 @@
+# 补丁与脚本必须用 LF，否则 patch/git apply 会因 CRLF 失败
+*.patch text eol=lf
+*.diff  text eol=lf
+*.dts   text eol=lf
+*.sh    text eol=lf
+*.seed  text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+Makefile text eol=lf
+Kconfig  text eol=lf
+
+# files/ 下全部强制 LF（crontab 文件用 CRLF 会导致 cron 解析异常）
+files/** text eol=lf
+
+# 文档类允许平台默认
+*.md text
