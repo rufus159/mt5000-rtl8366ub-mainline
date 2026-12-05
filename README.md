@@ -435,6 +435,33 @@ dmesg | grep logpersist
 ls /sys/kernel/debug/dynamic_debug/control && grep rtl8371c /sys/kernel/debug/dynamic_debug/control | head
 ```
 
+#### 判断「链路有没有翻过」要用 carrier_changes，不能用 dmesg
+
+`dmesg` 是固定大小的环形缓冲（本机 `log_buf_len=2M`），而 PHY 调试日志约 **24 MB/天**——
+**跑十几个小时后，开机那几条 `Link is Up` 就会被冲掉**，`dmesg | grep -c "Link is Down"` 会归零，
+看起来像"从没掉过线"，实际只是查不到了。
+
+正确判据是内核的累计计数器（**不掉电不清零**）：
+
+```sh
+cat /sys/class/net/lan1/carrier_changes   # lan1 累计 carrier 变化次数
+cat /sys/class/net/lan2/carrier_changes
+cat /sys/class/net/eth1/carrier_changes   # WAN
+```
+
+`watch.sh` 每 15 分钟把这几个值记进 `MT5000_WATCH` 行（字段 `cc1` / `cc2` / `cce`）：
+
+```
+MT5000_WATCH uptime=49956 lan1=1/2500 lan2=1/2500 cc1=3 cc2=1 cce=1 linkdown=0 linkup=0 load=0.03 temp=71019
+                                                       ↑ 只要这三个不增长，就说明整段窗口没翻过链路
+```
+
+> 注：开机时 `lan1` 通常会有 2–3 次（PHY 协商：down→up→down→up），`lan2` 约 1 次，属正常。
+> 真正的 P0 复发表现为**运行中这些值继续增长**。
+
+另外 `logpersist` 启动时会先用 `logread` 把 logd 缓冲区里已有的日志全量导出一次，
+再转 `logread -f` 跟随——否则开机前十几秒的内核事件（正是 PHY 建链那几条）会被漏掉。
+
 ### 实测数据（2026-12-04 刷机后）
 
 - `read_status` 每口约 **1 条/秒**，两用户口合计 ~2 条/秒

@@ -38,7 +38,9 @@ else
     logger -t logpersist "dynamic_debug control not found, dev_dbg stays off"
 fi
 
-# 4) 流式落盘（logread -f 跟随 logd，实时写入，不丢突发日志）
+# 4) 先导出 logd 缓冲区里已有的日志（关键：本服务启动前已发生的开机事件
+#    如 PHY 建链/Link is Up，否则 logread -f 只从末尾跟随会漏掉），再流式跟随
 mkdir -p /overlay/logs
-logger -t logpersist "starting logread -f -> /overlay/logs/syslog.log"
+logger -t logpersist "starting logread -> /overlay/logs/syslog.log"
+logread >> /overlay/logs/syslog.log 2>/dev/null
 exec logread -f >> /overlay/logs/syslog.log 2>&1
